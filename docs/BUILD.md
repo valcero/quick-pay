@@ -448,6 +448,15 @@ cd app/android
 ./gradlew build --refresh-dependencies
 ```
 
+#### "Java language server failed to allocate native memory"
+
+If VS Code reports `Native memory allocation (malloc) failed` and the crash log
+mentions `org.eclipse.jdt.ls`, the failure is in the Java language server, not
+the app's Gradle build. This workspace limits the language server heap to 1 GB
+in `.vscode/settings.json`. Reload the VS Code window to restart it. If the
+error continues, close memory-intensive applications and check that Windows'
+virtual memory is enabled and has sufficient free space.
+
 #### "Out of memory during build"
 
 **Solution:**
