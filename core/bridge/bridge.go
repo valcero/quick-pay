@@ -7,6 +7,7 @@ package bridge
 
 import (
 	"encoding/json"
+	"fmt"
 
 	"github.com/quickpay/quickpay/core/presets"
 	"github.com/quickpay/quickpay/core/qrimg"
@@ -50,7 +51,11 @@ func DecodeQRImage(imageBase64 string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return ParseQR(payload)
+	p, err := ParseQR(payload)
+	if err != nil {
+		return "", fmt.Errorf("a QR code was found, but its content was rejected: %w", err)
+	}
+	return toJSON(p)
 }
 
 func BuildUPI(vpa, name, amount, note string) (string, error) {

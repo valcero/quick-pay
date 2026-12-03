@@ -24,6 +24,9 @@ export function SetupScreen({ core, doc, onSave, onCancel }: Props) {
   const [decoding, setDecoding] = useState(false);
   // The camera reports the same code many times a second; only the first read counts.
   const locked = useRef(false);
+  // Store the normalized payload in a ref so save() can never read a stale/undefined
+  // value even if React batches the parsed state update.
+  const normalizedRef = useRef<string>('');
   const reveal = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -37,6 +40,7 @@ export function SetupScreen({ core, doc, onSave, onCancel }: Props) {
     try {
       const p = core.parseQR(raw);
       locked.current = true;
+      normalizedRef.current = p.normalized;
       setCelebrate(true);
       setParsed(p);
       setLabel(p.displayName);
@@ -52,8 +56,7 @@ export function SetupScreen({ core, doc, onSave, onCancel }: Props) {
     setDecoding(false);
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [1, 1],
+      allowsEditing: false,
       quality: 1,
       base64: true,
     });
@@ -62,6 +65,7 @@ export function SetupScreen({ core, doc, onSave, onCancel }: Props) {
     try {
       const p = await core.decodeQRImage(result.assets[0].base64);
       locked.current = true;
+      normalizedRef.current = p.normalized;
       setCelebrate(true);
       setParsed(p);
       setLabel(p.displayName);
@@ -75,8 +79,10 @@ export function SetupScreen({ core, doc, onSave, onCancel }: Props) {
 
   const save = () => {
     if (!parsed) return;
+    const payload = normalizedRef.current || parsed.normalized;
+    if (!payload) { setError('QR payload missing — please scan again.'); return; }
     try {
-      const next = core.addProfile(doc, label, parsed.normalized);
+      const next = core.addProfile(doc, label, payload);
       const added = next.profiles[next.profiles.length - 1];
       onSave(next, added.id);
     } catch (e) {
@@ -111,7 +117,7 @@ export function SetupScreen({ core, doc, onSave, onCancel }: Props) {
               )
             ) : (
               <View style={styles.box}>
-                <Text style={styles.hint}>Pick a screenshot of your QR from your gallery.</Text>
+                <Text style={styles.hint}>Pick a screenshot of your QR from your gallery. No cropping needed.</Text>
                 {decoding ? (
                   <View style={{ alignItems: 'center', paddingVertical: 16 }}>
                     <ActivityIndicator color={colors.primary} size="large" />
@@ -135,7 +141,7 @@ export function SetupScreen({ core, doc, onSave, onCancel }: Props) {
         {!!error && <Text style={styles.error}>{error}</Text>}
         <View style={{ gap: 12, marginTop: 8 }}>
           {parsed && !celebrate && <Button title="Save and show" onPress={save} />}
-          {parsed && !celebrate && <Button title="Scan a different one" variant="ghost" onPress={() => { locked.current = false; setParsed(null); setDecoding(false); }} />}
+          {parsed && !celebrate && <Button title="Scan a different one" variant="ghost" onPress={() => { locked.current = false; normalizedRef.current = ''; setParsed(null); setDecoding(false); }} />}
           <Button title="Cancel" variant="ghost" onPress={onCancel} />
         </View>
       </ScrollView>

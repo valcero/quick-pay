@@ -13,9 +13,19 @@ android {
     versionName "1.0.0"
     consumerProguardFiles 'proguard-rules.pro'
   }
+  // The Go core's native libraries (libgojni.so) come from the gomobile aar,
+  // extracted by scripts/build-mobile-core.sh into libs/quickpaycore/.
+  sourceSets {
+    main {
+      jniLibs.srcDirs = ['libs/quickpaycore/jni']
+    }
+  }
 }
 
 dependencies {
-  // The Go core, built by scripts/build-mobile-core.sh (gomobile bind).
-  implementation files('libs/quickpaycore.aar')
+  // Go core Java bindings (classes.jar extracted from the gomobile aar).
+  implementation files('libs/quickpaycore/classes.jar')
+  // ML Kit barcode scanning — bundled with Google Play Services on every
+  // modern Android device, so no extra download for the user.
+  implementation 'com.google.mlkit:barcode-scanning:17.3.0'
 }
