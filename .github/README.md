@@ -206,7 +206,7 @@ See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for guidelines.
 - **No Analytics:** Zero tracking, zero telemetry
 - **Open Source:** Audit the code yourself
 
-**Found a security issue?** Email security@quickpay.example.com (do not open public issues for vulnerabilities).
+**Found a security issue?** Email mohdhamzarehman@gmail.com (do not open public issues for vulnerabilities).
 
 ## 📜 License
 
