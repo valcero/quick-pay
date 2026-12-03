@@ -11,7 +11,6 @@
 [![Go](https://img.shields.io/badge/Go-1.26-00ADD8.svg)](https://golang.org/)
 [![React Native](https://img.shields.io/badge/React%20Native-0.88-61DAFB.svg)](https://reactnative.dev/)
 
-[Features](#features) • [Download](#download) • [Build](#build-from-source) • [Architecture](#architecture) • [Contributing](#contributing)
 
 </div>
 
