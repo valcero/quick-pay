@@ -47,6 +47,28 @@ const core: Core = {
   encrypted: true,
   engine: 'go-wasm',
   parseQR: (p) => JSON.parse(call('parseQR', p)) as Parsed,
+  decodeQRImage: async (b64) => {
+    // On web, decode the QR with the BarcodeDetector already loaded by expo-camera
+    // (native or the ponyfill), then run the result through parseQR for validation.
+    // This avoids pushing a potentially large screenshot through the WASM string bridge.
+    const raw = atob(b64);
+    const bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+    const blob = new Blob([bytes]);
+    const bitmap = await createImageBitmap(blob);
+    const NativeBarcodeDetector = (globalThis as any).BarcodeDetector;
+    let detector: any;
+    if (typeof NativeBarcodeDetector !== 'undefined') {
+      detector = new NativeBarcodeDetector({ formats: ['qr_code'] });
+    } else {
+      const { BarcodeDetector } = await import('barcode-detector');
+      detector = new BarcodeDetector({ formats: ['qr_code'] });
+    }
+    const codes = await detector.detect(bitmap);
+    bitmap.close();
+    if (codes.length === 0) throw new Error('no QR code found in the image');
+    return core.parseQR(codes[0].rawValue);
+  },
   newDocument: () => JSON.parse(call('newDocument', '')) as Doc,
   addProfile: (d, l, p) => JSON.parse(call('addProfile', JSON.stringify(d), l, p)),
   removeProfile: (d, id) => JSON.parse(call('removeProfile', JSON.stringify(d), id)),

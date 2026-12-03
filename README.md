@@ -4,30 +4,78 @@ Save your "receive money" QR once. The app opens straight to it, full screen, wi
 
 Your payment details stay on your device. They are encrypted at rest with AES-256-GCM and never uploaded unless you turn on the optional sync, which only ever sends ciphertext.
 
+---
+
+> **📱 For detailed setup, features, and downloads:** See the [**GitHub README**](./.github/README.md)
+>
+> **🏗️ For build instructions:** See [**BUILD.md**](./docs/BUILD.md)
+>
+> **🤝 To contribute:** See [**CONTRIBUTING.md**](./.github/CONTRIBUTING.md)
+
+---
+
+## Quick Links
+
+- 📥 [**Download**](./.github/README.md#download) - Get the Android APK or use the web version
+- 📸 [**Screenshots**](./screenshots/) - See the Upload from Gallery feature
+- 🏗️ [**Architecture**](./docs/ARCHITECTURE.md) - Technical deep dive
+- 🔄 [**Changelog**](./CHANGELOG.md) - What's new
+- 📝 [**License**](./LICENSE) - MIT License
+
+## Features at a Glance
+
+✨ **Instant Display** - Opens directly to your QR, full screen  
+📸 **Scan or Upload** - Add QR codes by camera or from gallery  
+🔐 **Encrypted** - AES-256-GCM at rest, hardware-backed keys  
+🔒 **Biometric Lock** - Optional Face ID/fingerprint  
+📱 **Multiple Profiles** - Personal, shop, business QRs  
+🌐 **Cross-Platform** - Android, Web, iOS (pending)  
+🚫 **No Account** - Zero sign-up, fully local-first
+
 ## Download
 
-**Android:** get the APK from the [latest release](https://github.com/valcero/quick-pay/releases/latest). It needs a 64-bit phone, which covers almost every Android phone from the last several years.
+**Android:** [Latest Release](https://github.com/YOUR_USERNAME/quick-pay/releases/latest) (APK)  
+**Web:** [https://quick-pay-v1.mohdhamzarehman.workers.dev](https://quick-pay-v1.mohdhamzarehman.workers.dev)  
+**iOS:** Coming soon (native module pending)
 
-1. Download the `.apk` on your phone and open it.
-2. Allow "install unknown apps" for your browser or file manager when asked.
-3. Google Play Protect may warn that the developer is unknown. That's expected for apps installed from outside the Play Store.
-
-To check the APK is genuine, compare its signing certificate with the fingerprint below. On a PC with the Android SDK, run `apksigner verify --print-certs QuickPay.apk`.
+## How it's built
 
 ```
-SHA-256: E0:A3:AA:AB:F2:5E:2C:39:B5:3F:36:1B:7B:79:EA:87:15:FF:A1:54:85:32:7C:DE:E4:2F:17:9A:C4:A4:38:8B
+core/        Go domain logic: upi (parse/validate), qrimg (decode QR from image), presets (profiles), vault (AES-256-GCM), bridge (string API)
+cmd/wasm/    Go core -> WebAssembly for the browser
+cmd/api/     Optional Go + PostgreSQL service that stores client-encrypted sync blobs only
+internal/    syncstore (Postgres + in-memory)
+migrations/  SQL for the optional service
+app/         Expo (React Native + react-native-web) UI for web, Android and iOS
+  modules/quickpay-core/   Local Expo module that exposes the Go core to Android
+  plugins/                 Config plugins (release signing, ABIs)
+scripts/     build-wasm and build-mobile-core (gomobile), each as .sh and .ps1
+docs/        ARCHITECTURE.md, BUILD.md: trade-offs, security, storage, build instructions
 ```
 
-**Web:** https://quick-pay-v1.mohdhamzarehman.workers.dev (hosted on Cloudflare). Data stays in your browser on that device.
+The same Go code runs everywhere: as WebAssembly in the browser and as a native library on Android. All of it is called through one string-in, string-out API in `core/bridge`.
 
-## Features
+## Development Setup
 
-- **Scan or paste** a UPI, merchant (EMV) or any other QR. The app checks it and warns about unrecognised formats.
-- **Several QRs**, for example personal and shop, with one-tap switching and a "main" QR shown at launch.
-- **Light and dark mode**, following the system until you pick one.
-- **Face / fingerprint lock** (optional), asked before showing your QR and again after the app goes to the background.
-- **Works on phones, tablets and desktop browsers**, with a two-column layout on wide screens.
-- **No account, no analytics.** "Delete all my data" erases every saved QR and the encryption key.
+```bash
+# 1. Clone
+git clone https://github.com/YOUR_USERNAME/quick-pay.git
+cd quick-pay
+
+# 2. Install dependencies
+cd app && npm install
+
+# 3. Build Go core for web
+cd .. && powershell -File scripts/build-wasm.ps1  # Windows
+# OR
+bash scripts/build-wasm.sh  # macOS/Linux
+
+# 4. Start dev server
+cd app && npx expo start
+# Press 'w' for web, 'a' for Android
+```
+
+For production builds and Android/iOS setup, see [**BUILD.md**](./docs/BUILD.md).
 
 ## Platform status
 
@@ -40,22 +88,19 @@ SHA-256: E0:A3:AA:AB:F2:5E:2C:39:B5:3F:36:1B:7B:79:EA:87:15:FF:A1:54:85:32:7C:DE
 
 Builds that use the TypeScript fallback must not be shipped.
 
-## How it's built
+## Contributing
 
-```
-core/        Go domain logic: upi (parse/validate), presets (profiles), vault (AES-256-GCM), bridge (string API)
-cmd/wasm/    Go core -> WebAssembly for the browser
-cmd/api/     Optional Go + PostgreSQL service that stores client-encrypted sync blobs only
-internal/    syncstore (Postgres + in-memory)
-migrations/  SQL for the optional service
-app/         Expo (React Native + react-native-web) UI for web, Android and iOS
-  modules/quickpay-core/   Local Expo module that exposes the Go core to Android
-  plugins/                 Config plugins (release signing, ABIs)
-scripts/     build-wasm and build-mobile-core (gomobile), each as .sh and .ps1
-docs/        ARCHITECTURE.md: trade-offs, security, storage, UI spec, store readiness
-```
+Contributions welcome! See [**CONTRIBUTING.md**](./.github/CONTRIBUTING.md) for guidelines.
 
-The same Go code runs everywhere: as WebAssembly in the browser and as a native library on Android. All of it is called through one string-in, string-out API in `core/bridge`.
+Areas needing help:
+- iOS native module integration
+- UI tests (Jest + React Native Testing Library)
+- Translations (i18n)
+- Icons and branding
+
+## License
+
+MIT License - see [LICENSE](./LICENSE) file for details.
 
 ## Requirements
 

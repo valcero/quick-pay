@@ -31,6 +31,7 @@ export async function initCore(): Promise<Core> {
     encrypted: true,
     engine: 'go-native',
     parseQR: (p) => j(call('parseQR', p)),
+    decodeQRImage: async (b64) => j(await m.decodeQRImage(b64)),
     newDocument: () => j(call('newDocument')),
     addProfile: (d, l, p) => j(call('addProfile', JSON.stringify(d), l, p)),
     removeProfile: (d, id) => j(call('removeProfile', JSON.stringify(d), id)),

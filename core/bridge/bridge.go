@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 
 	"github.com/quickpay/quickpay/core/presets"
+	"github.com/quickpay/quickpay/core/qrimg"
 	"github.com/quickpay/quickpay/core/upi"
 	"github.com/quickpay/quickpay/core/vault"
 )
@@ -39,6 +40,17 @@ func ParseQR(payload string) (string, error) {
 		return "", err
 	}
 	return toJSON(p)
+}
+
+// DecodeQRImage finds the first QR code in a base64-encoded image (PNG, JPEG
+// or WebP), decodes its text and runs it through the same parser as ParseQR.
+// Used for importing a QR from a gallery screenshot. Returns upi.Parsed as JSON.
+func DecodeQRImage(imageBase64 string) (string, error) {
+	payload, err := qrimg.Decode(imageBase64)
+	if err != nil {
+		return "", err
+	}
+	return ParseQR(payload)
 }
 
 func BuildUPI(vpa, name, amount, note string) (string, error) {

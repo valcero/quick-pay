@@ -14,6 +14,7 @@ class QuickPayCoreModule : Module() {
     Name("QuickPayCore")
 
     Function("parseQR") { payload: String -> Bridge.parseQR(payload) }
+    AsyncFunction("decodeQRImage") { imageBase64: String -> Bridge.decodeQRImage(imageBase64) }
     Function("newDocument") { -> Bridge.newDocument() }
     Function("addProfile") { doc: String, label: String, payload: String -> Bridge.addProfile(doc, label, payload) }
     Function("removeProfile") { doc: String, id: String -> Bridge.removeProfile(doc, id) }

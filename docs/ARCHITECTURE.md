@@ -80,7 +80,7 @@ Sync design (not wired into the UI yet): the client derives the key from a passp
 - `upi://pay?...` is parsed, validated and re-emitted canonically. A fixed amount or transaction reference produces a warning, because a static receive QR normally has neither.
 - EMVCo merchant QR (`000201…`) has its CRC16 verified.
 - Anything else is stored as `generic` and rendered as-is, so other regions and bank formats work.
-- Setup accepts camera scan or pasted text. Next: image import (`expo-image-picker` plus a QR decoder, no storage permission needed with the system picker).
+- Setup accepts camera scan or image upload from the gallery (`expo-image-picker` with square crop, decodes via `gozxing` on native and `BarcodeDetector` on web). No broad storage permission needed; the system picker grants scoped access on Android 13+ and iOS.
 
 ## 4. UI spec
 
@@ -88,7 +88,7 @@ Principles: one job per screen, one primary action, large touch targets, no ads/
 
 - **Receive (default once configured):** pure white screen for maximum contrast, "Show to receive money", QR sized to `min(width-88, 46% height, 420)`, label below, chips to switch (hidden with one QR), `＋` and Manage at the bottom. Brightness 100% and wake lock while visible, previous brightness restored on leave. QR springs in on each switch, chips give selection haptics.
 - **Empty state:** "Get paid in one tap", single "Add my QR" button, "Stays on this device. Never uploaded."
-- **Setup:** Scan or Paste, instant preview, one editable name, "Save and show" returns to the QR immediately.
+- **Setup:** Scan or Upload, instant preview, one editable name, "Save and show" returns to the QR immediately.
 - **Manage:** list, make main, delete with confirm, biometric toggle, delete everything.
 - **Duolingo cues:** cream background, chunky 3D buttons with press-down and haptic, rounded shapes, per-profile accent colors, friendly short copy.
 - **SuperMoney cues:** zero chrome on the main screen, fast path, no onboarding wall, plain money language.
@@ -98,7 +98,7 @@ Principles: one job per screen, one primary action, large touch targets, no ads/
 
 - Receive screen renders from local data; no network gate.
 - Hermes on native. Avoid heavy imports on the first screen (camera loads with Setup only; lazy-load it with `React.lazy` if bundle size grows).
-- Web: WASM is 4.3 MB raw (about 1.2 MB gzip/brotli; serve with compression and long cache headers). Fallback if first paint matters more: TinyGo for the bridge (about 300–600 KB), at the cost of some stdlib gaps; test `crypto/pbkdf2` support before adopting.
+- Web: WASM is 6.1 MB raw (about 1.7 MB gzip/brotli with gozxing included; serve with compression and long cache headers). Fallback if first paint matters more: TinyGo for the bridge (about 300–600 KB), at the cost of some stdlib gaps; test `crypto/pbkdf2` support before adopting.
 - Web PWA: add a manifest and service worker so repeat visits open offline and instantly.
 
 ## 6. Store readiness
@@ -108,12 +108,13 @@ Principles: one job per screen, one primary action, large touch targets, no ads/
 **Permissions (minimal):**
 | Permission | Why | Notes |
 |---|---|---|
-| Camera | Scan your own QR | Requested only on tapping "Allow camera". Paste works without it |
+| Camera | Scan your own QR | Requested only on tapping "Allow camera". Upload works without it |
+| Photos / Gallery | Upload a screenshot of your QR | Requested only when you tap "Choose from gallery". On Android 13+ and iOS, the system picker grants scoped access; no broad storage permission needed. |
 | Biometric / Face ID | Optional lock | `USE_BIOMETRIC`, `NSFaceIDUsageDescription` |
 | Brightness | App-window brightness | No permission needed (not system brightness) |
 | Network | Only if sync is enabled | None used today |
 
-Audio and storage permissions are blocked in `app.json`.
+Audio and broad storage permissions are blocked in `app.json`.
 
 **Google Play Data safety:** data collected: none (with no sync). With sync on: "App activity/other user content, encrypted in transit and at rest, user can request deletion", optional. Declare encryption in transit, deletion mechanism (in-app "Delete all my data" plus `DELETE /v1/sync/{id}`). Provide a privacy policy URL. Target the current required API level.
 

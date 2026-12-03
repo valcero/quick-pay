@@ -93,6 +93,9 @@ export const tsFallback: Core = {
   encrypted: false,
   engine: 'ts-fallback',
   parseQR: parse,
+  decodeQRImage: async () => {
+    throw new Error('Image decoding is only available in the full app build, not in Expo Go.');
+  },
   newDocument: () => ({ version: 1, defaultId: '', profiles: [] }),
   addProfile: add,
   removeProfile: (d, id) => {

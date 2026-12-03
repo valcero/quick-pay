@@ -42,6 +42,7 @@ func result(v string, err error) any {
 func main() {
 	api := map[string]any{
 		"parseQR":           wrap1(bridge.ParseQR),
+		"decodeQRImage":     wrap1(bridge.DecodeQRImage),
 		"buildUPI":          wrap4(bridge.BuildUPI),
 		"newDocument":       wrap1(func(string) (string, error) { return bridge.NewDocument() }),
 		"addProfile":        wrap3(bridge.AddProfile),

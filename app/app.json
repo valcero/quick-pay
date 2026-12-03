@@ -36,7 +36,8 @@
       "expo-secure-store",
       "expo-sqlite",
       ["expo-camera", { "cameraPermission": "QuickPay QR uses the camera only to scan your own payment QR. Nothing is recorded or uploaded.", "recordAudioAndroid": false }],
-      ["expo-local-authentication", { "faceIDPermission": "Use Face ID to protect your saved payment QR." }]
+      ["expo-local-authentication", { "faceIDPermission": "Use Face ID to protect your saved payment QR." }],
+      ["expo-image-picker", { "photosPermission": "Access your gallery to import a saved QR screenshot." }]
     ]
   }
 }

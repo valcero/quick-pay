@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, ScrollView, StyleSheet, Text, TextInput, View, Pressable, useWindowDimensions } from 'react-native';
+import { Animated, Easing, ScrollView, StyleSheet, Text, TextInput, View, Pressable, useWindowDimensions, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import * as ImagePicker from 'expo-image-picker';
 import type { Core, Doc, Parsed } from '../core/types';
 import { Button } from '../components/Button';
 import { ScanSuccess } from '../components/ScanSuccess';
@@ -9,18 +10,18 @@ import { font, radius, useTheme, type Palette } from '../theme';
 
 type Props = { core: Core; doc: Doc; onSave: (doc: Doc, newId: string) => void; onCancel: () => void };
 
-/** Add a QR by scanning it with the camera or pasting its text. Preview, name, save. */
+/** Add a QR by scanning it with the camera or uploading an image from the gallery. Preview, name, save. */
 export function SetupScreen({ core, doc, onSave, onCancel }: Props) {
   const { colors } = useTheme();
   const wide = useWindowDimensions().width >= 768;
   const styles = useMemo(() => makeStyles(colors, wide), [colors, wide]);
-  const [mode, setMode] = useState<'scan' | 'paste'>('scan');
+  const [mode, setMode] = useState<'scan' | 'upload'>('scan');
   const [perm, requestPerm] = useCameraPermissions();
-  const [text, setText] = useState('');
   const [parsed, setParsed] = useState<Parsed | null>(null);
   const [label, setLabel] = useState('');
   const [error, setError] = useState('');
   const [celebrate, setCelebrate] = useState(false);
+  const [decoding, setDecoding] = useState(false);
   // The camera reports the same code many times a second; only the first read counts.
   const locked = useRef(false);
   const reveal = useRef(new Animated.Value(0)).current;
@@ -46,19 +47,31 @@ export function SetupScreen({ core, doc, onSave, onCancel }: Props) {
     }
   };
 
-  // Paste: wait for typing to pause, then auto-continue only for formats we recognise.
-  // Unrecognised text needs an explicit "Use this text" so a half-typed link is never taken.
-  useEffect(() => {
-    if (mode !== 'paste' || parsed || !text.trim()) return;
-    const t = setTimeout(() => {
-      try {
-        if (core.parseQR(text).kind !== 'generic') accept(text);
-      } catch { /* keep typing; errors show only on explicit confirm */ }
-    }, 600);
-    return () => clearTimeout(t);
-    // accept is stable enough for this purpose; re-run only when the input changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text, mode, parsed, core]);
+  const pickImage = async () => {
+    setError('');
+    setDecoding(false);
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 1,
+      base64: true,
+    });
+    if (result.canceled || !result.assets[0].base64) return;
+    setDecoding(true);
+    try {
+      const p = await core.decodeQRImage(result.assets[0].base64);
+      locked.current = true;
+      setCelebrate(true);
+      setParsed(p);
+      setLabel(p.displayName);
+      setError('');
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setDecoding(false);
+    }
+  };
 
   const save = () => {
     if (!parsed) return;
@@ -78,9 +91,9 @@ export function SetupScreen({ core, doc, onSave, onCancel }: Props) {
         {(!parsed || celebrate) && (
           <>
             <View style={styles.tabs}>
-              {(['scan', 'paste'] as const).map((m) => (
+              {(['scan', 'upload'] as const).map((m) => (
                 <Pressable key={m} onPress={() => setMode(m)} style={[styles.tab, mode === m && styles.tabOn]}>
-                  <Text style={[styles.tabText, mode === m && { color: colors.bg }]}>{m === 'scan' ? 'Scan' : 'Paste'}</Text>
+                  <Text style={[styles.tabText, mode === m && { color: colors.bg }]}>{m === 'scan' ? 'Scan' : 'Upload'}</Text>
                 </Pressable>
               ))}
             </View>
@@ -97,12 +110,17 @@ export function SetupScreen({ core, doc, onSave, onCancel }: Props) {
                 </View>
               )
             ) : (
-              <TextInput value={text} onChangeText={(t) => { setText(t); setError(''); }}
-                placeholder="upi://pay?pa=you@bank&pn=Your Name" placeholderTextColor={colors.muted}
-                autoCapitalize="none" autoCorrect={false} multiline style={styles.input} />
-            )}
-            {mode === 'paste' && !!text.trim() && (
-              <Button title="Use this text" variant="ghost" onPress={() => accept(text)} />
+              <View style={styles.box}>
+                <Text style={styles.hint}>Pick a screenshot of your QR from your gallery.</Text>
+                {decoding ? (
+                  <View style={{ alignItems: 'center', paddingVertical: 16 }}>
+                    <ActivityIndicator color={colors.primary} size="large" />
+                    <Text style={[styles.hint, { marginTop: 12 }]}>Decoding...</Text>
+                  </View>
+                ) : (
+                  <Button title="Choose from gallery" onPress={() => void pickImage()} />
+                )}
+              </View>
             )}
           </>
         )}
@@ -117,7 +135,7 @@ export function SetupScreen({ core, doc, onSave, onCancel }: Props) {
         {!!error && <Text style={styles.error}>{error}</Text>}
         <View style={{ gap: 12, marginTop: 8 }}>
           {parsed && !celebrate && <Button title="Save and show" onPress={save} />}
-          {parsed && !celebrate && <Button title="Scan a different one" variant="ghost" onPress={() => { locked.current = false; setText(''); setParsed(null); }} />}
+          {parsed && !celebrate && <Button title="Scan a different one" variant="ghost" onPress={() => { locked.current = false; setParsed(null); setDecoding(false); }} />}
           <Button title="Cancel" variant="ghost" onPress={onCancel} />
         </View>
       </ScrollView>

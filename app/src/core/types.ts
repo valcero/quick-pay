@@ -31,6 +31,8 @@ export interface Core {
   readonly encrypted: boolean;
   readonly engine: 'go-wasm' | 'go-native' | 'ts-fallback';
   parseQR(payload: string): Parsed;
+  /** Decodes a QR from a base64-encoded image (JPEG, PNG, WebP) and parses it. */
+  decodeQRImage(imageBase64: string): Promise<Parsed>;
   newDocument(): Doc;
   addProfile(doc: Doc, label: string, payload: string): Doc;
   removeProfile(doc: Doc, id: string): Doc;
