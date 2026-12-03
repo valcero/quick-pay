@@ -40,7 +40,7 @@ QuickPay QR does one thing: shows your payment QR instantly, with screen-on and 
 
 ### Android (Recommended)
 
-**APK Direct Download:** [Latest Release](https://github.com/YOUR_USERNAME/quick-pay/releases/latest)
+**APK Direct Download:** [Latest Release](https://github.com/valcero/quick-pay/releases/latest)
 
 > **Note:** Building the APK requires Android development tools. See [Build from Source](#build-from-source) for instructions, or run via Expo Dev Client.
 
@@ -226,6 +226,6 @@ MIT License - see [`LICENSE`](../LICENSE) file for details.
 
 **Made with ❤️ for instant payments**
 
-[Report Bug](https://github.com/YOUR_USERNAME/quick-pay/issues) • [Request Feature](https://github.com/YOUR_USERNAME/quick-pay/issues) • [Discussions](https://github.com/YOUR_USERNAME/quick-pay/discussions)
+[Report Bug](https://github.com/valcero/quick-pay/issues) • [Request Feature](https://github.com/valcero/quick-pay/issues) • [Discussions](https://github.com/valcero/quick-pay/discussions)
 
 </div>
