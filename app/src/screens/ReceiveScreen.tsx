@@ -90,11 +90,13 @@ export function ReceiveScreen({ doc, activeId, onSelect, onAdd, onManage }: Prop
   return (
     <SafeAreaView style={styles.screen}>
       {header}
-      <ProfileChips profiles={doc.profiles} activeId={active.id} onSelect={onSelect} />
       <View style={styles.center}>
         {tag}
         <QRCard value={active.payload} size={size} accent={active.color} />
         <Text style={styles.name} numberOfLines={1}>{active.label}</Text>
+        {doc.profiles.length >= 2 && (
+          <ProfileChips profiles={doc.profiles} activeId={active.id} onSelect={onSelect} />
+        )}
       </View>
       <View style={styles.bottom}>
         {addButton}
@@ -111,7 +113,7 @@ const makeStyles = (c: Palette, wide: boolean) => StyleSheet.create({
     paddingHorizontal: wide ? 40 : 24, paddingTop: wide ? 24 : 12, paddingBottom: 16,
     width: '100%', maxWidth: 1120, alignSelf: 'center',
   },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 18, paddingHorizontal: 24 },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, paddingHorizontal: 24 },
   bottom: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 12, paddingBottom: 20 },
   split: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 56,

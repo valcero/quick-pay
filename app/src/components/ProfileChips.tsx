@@ -23,14 +23,22 @@ export function ProfileChips({ profiles, activeId, onSelect, wrap }: { profiles:
   });
   if (wrap) return <View style={styles.wrap}>{chips}</View>;
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>{chips}</ScrollView>
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={styles.row}
+      style={styles.scroll}
+    >
+      {chips}
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { gap: 8, paddingHorizontal: 24 },
+  scroll: { flexGrow: 0, flexShrink: 0 },
+  row: { gap: 8, paddingHorizontal: 24, paddingVertical: 4, alignItems: 'center' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1.5, maxWidth: 180 },
-  dot: { width: 8, height: 8, borderRadius: 4 },
-  text: { fontWeight: font.bold, fontSize: 14 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 7, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1.5, maxWidth: 160 },
+  dot: { width: 7, height: 7, borderRadius: 4, flexShrink: 0 },
+  text: { fontWeight: font.bold, fontSize: 13, flexShrink: 1 },
 });

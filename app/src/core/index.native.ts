@@ -11,8 +11,13 @@ type Native = Record<string, (...args: string[]) => string>;
 /** Expo wraps native errors ("Call to function ... rejected. -> Caused by: msg"); keep just msg. */
 function clean(e: unknown): Error {
   const raw = e instanceof Error ? e.message : String(e);
-  const tail = raw.split(/Caused by:\s*/i).pop() ?? raw;
-  return new Error(tail.replace(/^[\s→>-]+/, '').split('\n')[0].trim() || 'Something went wrong');
+  // Strip Expo's rejection wrapper
+  let msg = raw.split(/Caused by:\s*/i).pop() ?? raw;
+  // Strip gomobile's Go error proxy prefix: "go.Universe$proxyerror: msg"
+  msg = msg.replace(/^go\.\S+?error:\s*/i, '');
+  // Strip any remaining leading punctuation/whitespace
+  msg = msg.replace(/^[\s→>:|-]+/, '').split('\n')[0].trim();
+  return new Error(msg || 'Something went wrong');
 }
 
 export async function initCore(): Promise<Core> {
@@ -31,7 +36,13 @@ export async function initCore(): Promise<Core> {
     encrypted: true,
     engine: 'go-native',
     parseQR: (p) => j(call('parseQR', p)),
-    decodeQRImage: async (b64) => j(await m.decodeQRImage(b64)),
+    decodeQRImage: async (b64) => {
+      try {
+        return j(await m.decodeQRImage(b64));
+      } catch (e) {
+        throw clean(e);
+      }
+    },
     newDocument: () => j(call('newDocument')),
     addProfile: (d, l, p) => j(call('addProfile', JSON.stringify(d), l, p)),
     removeProfile: (d, id) => j(call('removeProfile', JSON.stringify(d), id)),

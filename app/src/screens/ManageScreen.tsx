@@ -44,15 +44,17 @@ export function ManageScreen({ core, doc, lockEnabled, lockAvailable, onChange, 
           {doc.profiles.map((p, i) => (
             <View key={p.id} style={[styles.row, i > 0 && styles.divider]}>
               <View style={[styles.dot, { backgroundColor: p.color }]} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.name} numberOfLines={1}>{p.label}</Text>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={styles.name} numberOfLines={1} ellipsizeMode="tail">{p.label}</Text>
                 <Text style={styles.kind}>{p.id === doc.defaultId ? 'Main · ' : ''}{p.kind.toUpperCase()}</Text>
               </View>
-              {p.id !== doc.defaultId && (
-                <Button title="Make main" size="sm" variant="ghost" onPress={() => run(() => core.setDefaultProfile(doc, p.id))} />
-              )}
-              <Button title="Delete" size="sm" variant="danger"
-                onPress={() => confirm('Delete this QR?', p.label, () => run(() => core.removeProfile(doc, p.id)))} />
+              <View style={styles.rowActions}>
+                {p.id !== doc.defaultId && (
+                  <Button title="Set main" size="sm" variant="ghost" onPress={() => run(() => core.setDefaultProfile(doc, p.id))} />
+                )}
+                <Button title="Delete" size="sm" variant="danger"
+                  onPress={() => confirm('Delete this QR?', p.label, () => run(() => core.removeProfile(doc, p.id)))} />
+              </View>
             </View>
           ))}
         </View>
@@ -91,6 +93,7 @@ const makeStyles = (c: Palette, wide: boolean) => StyleSheet.create({
   section: { marginTop: 14, fontSize: 13, fontWeight: font.bold, color: c.muted, marginLeft: 4 },
   group: { backgroundColor: c.card, borderRadius: radius.md, borderWidth: 1.5, borderColor: c.line, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 16 },
+  rowActions: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 0 },
   pad: { padding: 16 },
   divider: { borderTopWidth: 1, borderTopColor: c.line },
   dot: { width: 10, height: 10, borderRadius: 5 },
